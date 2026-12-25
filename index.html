@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کریسمس مبارک، عشق من</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Real Christmas tree photo (Pexels, free license) -->
+  <div class="tree-bg" aria-hidden="true"></div>
+  <div class="bg-shade" aria-hidden="true"></div>
+
+  <!-- Real snowfall video loop on a black background (Pexels, free license).
+       Blended with "screen" so the black becomes transparent over the photo. -->
+  <video class="snow-video" id="snowVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="assets/snow-falling.mp4" type="video/mp4" />
+  </video>
+  <!-- Canvas snow only runs if the video above cannot play (fallback). -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <header class="hero" dir="rtl">
+      <p class="eyebrow">یه نامه&#8204;ی کوچولو، فقط برای تو</p>
+      <h1>کریسمس مبارک، عشق من</h1>
+      <p class="subtitle">این نامه&#8204;ی کوچولو رو برات گذاشتم زیر درخت کریسمس؛ وقتی آماده بودی بازش کن، چون هر کلمه&#8204;ش از ته دل منه.</p>
+    </header>
+
+    <section class="scene" aria-label="Your Christmas letter">
+      <div class="envelope-zone">
+        <div class="v-envelope" id="envelope" role="button" tabindex="0" aria-label="Open your Christmas letter" title="Click to open">
+          <div class="v-back"></div>
+          <img class="v-letter" src="assets/aged-sheet-portrait.webp" alt="" />
+          <div class="v-pocket"></div>
+          <div class="v-flap-scene">
+            <div class="v-flap v-flap-front"></div>
+            <div class="v-flap v-flap-back"></div>
+          </div>
+          <div class="v-seal" aria-hidden="true"></div>
+          <div class="stamp" aria-hidden="true"><img src="assets/christmas-tree.jpg" alt="" /></div>
+          <div class="v-address" aria-hidden="true">For My Love</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="credits">Photos, paper &amp; snowfall: Pexels &middot; Music: U.S. Air Force Band (public domain)</p>
+
+  <div class="controls">
+    <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Play or pause Christmas music">
+      <span class="music-icon" aria-hidden="true">♪</span>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       LETTER MODAL
+       Edit the letter text between the markers below.
+       Replace [Her Name] and [Your Name] with real names later.
+       ============================================================ -->
+  <div class="letter-overlay" id="letterOverlay" aria-hidden="true">
+    <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+    <article class="letter-paper" role="dialog" aria-modal="true" aria-label="Your Christmas letter">
+      <button class="close-btn" id="closeBtn" type="button" aria-label="Close letter">×</button>
+
+      <div class="letter-scroll" dir="rtl">
+      <p class="letter-date">۲۵ دسامبر ۲۰۲۶</p>
+      <h2 class="letter-dear">سولار جانم</h2>
+
+      <!-- LETTER TEXT START -->
+      <div class="letter-body">
+        <p>آرزو می&#8204;کنم در جهانی دیگر، باز هم به سمت من بیایی؛</p>
+        <p>حتی اگر این بار، گلوله&#8204;ای در تفنگ باشی.</p>
+      </div>
+      <!-- LETTER TEXT END -->
+
+      <div class="photo-frame">
+        <img src="assets/solar-photo.jpg" alt="سولار با دسته&#8204;ای گل نرگس زرد" />
+      </div>
+
+      <p class="letter-ps">پی&#8204;نوشت: تو قشنگ&#8204;ترین هدیه&#8204;ی منی، هر سال.</p>
+      <p class="letter-sign-label">با همه&#8204;ی عشقم،</p>
+      <p class="letter-sign">مهدی</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- "We Wish You a Merry Christmas" by the United States Air Force Band
+       (public domain performance). Head/tail silence trimmed and fades baked
+       in, so the native loop point is smooth. -->
+  <audio id="christmasMusic" src="assets/christmas-song.mp3" autoplay muted loop preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>

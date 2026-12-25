@@ -1,0 +1,512 @@
+:root {
+  --night: #071426;
+  --night-2: #0d2b3e;
+  --christmas-red: #c1272d;
+  --christmas-red-dark: #8f1d22;
+  --gold: #f2c14e;
+  --gold-soft: #ffe3a3;
+  --cream: #fff8e7;
+  --paper: #fffdf4;
+  --ink: #3b2f2f;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  background:
+    radial-gradient(1100px 600px at 15% -10%, #1a4a66 0%, transparent 60%),
+    linear-gradient(180deg, var(--night-2) 0%, var(--night) 55%, #040b14 100%);
+}
+
+/* ---------- real photo background + real snow video ---------- */
+.tree-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("assets/christmas-tree.jpg");
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: auto 100%;
+  pointer-events: none;
+  /* Feather the left edge of the photo so it melts into the night gradient. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 46%, black 74%);
+  mask-image: linear-gradient(90deg, transparent 46%, black 74%);
+}
+
+.bg-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 7, 14, 0.45) 0%, transparent 28%, transparent 62%, rgba(3, 7, 14, 0.7) 100%),
+    linear-gradient(90deg, rgba(3, 7, 14, 0.95) 0%, rgba(3, 7, 14, 0.82) 40%, rgba(3, 7, 14, 0.38) 64%, rgba(3, 7, 14, 0.08) 84%);
+}
+
+.snow-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  pointer-events: none;
+  /* The video is white snow on pure black; "screen" makes black transparent. */
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+/* Fallback canvas snow: hidden unless the video cannot play. */
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
+}
+#snow.active { display: block; }
+
+/* ---------- layout ---------- */
+.page {
+  position: relative;
+  z-index: 3;
+  max-width: 840px;
+  padding: 100px 24px 48px 6vw;
+  text-align: left;
+}
+
+.eyebrow {
+  font-family: "Noto Nastaliq Urdu", serif;
+  letter-spacing: 0;
+  font-size: 17px;
+  line-height: 1.9;
+  font-weight: 600;
+  color: var(--gold-soft);
+  margin: 0 0 10px;
+}
+
+.hero h1 {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: clamp(38px, 6.5vw, 68px);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.9;
+  color: #fff;
+  text-shadow:
+    0 0 18px rgba(242, 193, 78, 0.55),
+    0 0 46px rgba(193, 39, 45, 0.45),
+    0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.subtitle {
+  max-width: 470px;
+  margin: 14px 0 0;
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 19px;
+  line-height: 2.1;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.scene { margin-top: 46px; }
+
+/* ---------- envelope ---------- */
+.envelope-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 16px;
+}
+
+/* Virtual envelope built from real photo assets: aged-paper textures for
+   the back, pocket and flap, the real aged sheet as the letter itself, a
+   cropped gold wax-seal photo, and a tree postage stamp. The flap rotates
+   open in 3D and the letter slides out from behind the pocket. */
+.v-envelope {
+  position: relative;
+  width: min(520px, 88vw);
+  aspect-ratio: 3 / 2;
+  cursor: pointer;
+  outline: none;
+  perspective: 1000px;
+  transform: rotate(-1.2deg);
+  transition: transform 0.35s ease;
+}
+.v-envelope:hover, .v-envelope:focus-visible {
+  transform: rotate(0deg) translateY(-6px) scale(1.02);
+}
+.v-envelope.open { transform: rotate(0deg) scale(1.03); }
+
+.v-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgba(38, 26, 18, 0.42), rgba(38, 26, 18, 0.42)),
+    url("assets/paper-texture.jpg") center / cover;
+  border: 1px solid rgba(242, 193, 78, 0.55);
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.v-letter {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  height: 92%;
+  width: auto;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.v-envelope.open .v-letter { transform: translate(-50%, -104%) scale(1.02); }
+
+.v-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 30%, rgba(120, 80, 30, 0.1) 82%, rgba(90, 60, 20, 0.18)),
+    linear-gradient(90deg, rgba(90, 60, 20, 0.16), transparent 20%, transparent 80%, rgba(90, 60, 20, 0.16)),
+    linear-gradient(160deg, rgba(255, 253, 244, 0.3), rgba(246, 232, 200, 0.42)),
+    url("assets/paper-texture.jpg") center / cover;
+  filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, 0.18));
+  pointer-events: none;
+}
+
+.v-flap-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  z-index: 4;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.v-flap {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.65s ease-in 0.15s;
+}
+.v-flap-front {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 32%, rgba(0, 0, 0, 0.16) 76%, rgba(0, 0, 0, 0.3)),
+    linear-gradient(180deg, rgba(214, 58, 64, 0.78), rgba(138, 24, 30, 0.9)),
+    url("assets/paper-texture.jpg") center / cover;
+  transform: rotateX(0deg);
+}
+.v-flap-back {
+  background:
+    linear-gradient(rgba(255, 248, 231, 0.45), rgba(240, 220, 180, 0.58)),
+    url("assets/paper-texture.jpg") center / cover;
+  transform: rotateX(-180deg);
+}
+.v-envelope.open .v-flap-front { transform: rotateX(-180deg); }
+.v-envelope.open .v-flap-back { transform: rotateX(-360deg); }
+
+.v-seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 58%;
+  width: 23%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  background: url("assets/wax-seal.png") center / contain no-repeat;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s ease 0.12s, opacity 0.3s ease 0.12s;
+  pointer-events: none;
+}
+.v-envelope.open .v-seal { transform: translate(-50%, -50%) scale(0.3) rotate(18deg); opacity: 0; }
+
+.stamp {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  width: 13%;
+  aspect-ratio: 52 / 62;
+  padding: 3px;
+  background: #fffdf4;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  transform: rotate(5deg);
+  outline: 1px dashed rgba(160, 130, 80, 0.7);
+  outline-offset: -4px;
+  z-index: 6;
+  transition: opacity 0.25s ease 0.1s;
+  pointer-events: none;
+}
+.stamp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v-envelope.open .stamp { opacity: 0; }
+
+.v-address {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  z-index: 4;
+  text-align: center;
+  font-family: "Great Vibes", cursive;
+  font-size: 36px;
+  color: #6f4520;
+  transform: rotate(-2deg);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  transition: opacity 0.4s ease 0.5s;
+}
+.v-envelope.open .v-address { opacity: 0; }
+
+/* The envelope itself is the open button: clicking it runs the animation. */
+
+/* ---------- credits + controls ---------- */
+.credits {
+  position: fixed;
+  left: 22px;
+  bottom: 18px;
+  z-index: 4;
+  margin: 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.controls {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 10;
+}
+.music-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid rgba(242, 193, 78, 0.55);
+  cursor: pointer;
+  border-radius: 50%;
+  color: var(--gold-soft);
+  background: rgba(7, 20, 38, 0.72);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.music-btn:hover { transform: translateY(-2px); background: rgba(20, 45, 70, 0.9); }
+.music-btn.playing .music-icon { animation: note-bounce 0.7s ease-in-out infinite alternate; }
+.music-icon { position: relative; font-size: 24px; line-height: 1; display: inline-block; }
+/* Crossed-out note while the music is not playing. */
+.music-btn:not(.playing) .music-icon::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 50%;
+  height: 3px;
+  border-radius: 2px;
+  background: #ff8a8a;
+  transform: translateY(-50%) rotate(-38deg);
+  box-shadow: 0 0 6px rgba(255, 90, 90, 0.8);
+}
+.music-btn:not(.playing) { color: rgba(255, 233, 187, 0.55); }
+@keyframes note-bounce {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-4px) rotate(8deg); }
+}
+
+/* ---------- letter modal ---------- */
+.letter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 6, 12, 0.72);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0.45s;
+}
+.letter-overlay.show { opacity: 1; visibility: visible; }
+
+.letter-paper {
+  position: relative;
+  /* Same torn-edge sheet that slides out of the envelope: the box matches
+     the sheet photo's own aspect (658x803) and the photo is contained, so
+     the frayed edges are the visible letter shape on the dark backdrop. */
+  width: min(680px, 96vw, calc((100vh - 40px) * 0.82));
+  aspect-ratio: 658 / 803;
+  background: url("assets/aged-sheet-portrait.webp") center / contain no-repeat;
+  background-color: transparent;
+  color: var(--ink);
+  border: none;
+  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55));
+  transform: translateY(26px) scale(0.94) rotate(-1deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.letter-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 58px 64px 46px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(138, 90, 43, 0.55) transparent;
+}
+.letter-scroll::-webkit-scrollbar { width: 6px; }
+.letter-scroll::-webkit-scrollbar-thumb { background: rgba(138, 90, 43, 0.55); border-radius: 3px; }
+.letter-scroll::-webkit-scrollbar-track { background: transparent; }
+.letter-overlay.show .letter-paper { transform: translateY(0) scale(1) rotate(-0.6deg); }
+.letter-paper::before {
+  content: none;
+}
+
+.close-btn {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+  color: #fff;
+  background: var(--christmas-red);
+  box-shadow: 0 6px 14px rgba(193, 39, 45, 0.4);
+  z-index: 2;
+  transition: transform 0.2s ease;
+}
+.close-btn:hover { transform: rotate(90deg) scale(1.08); }
+
+.letter-date {
+  text-align: left;
+  font-family: "Vazirmatn", system-ui, sans-serif;
+  color: #8a7a5c;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.letter-dear {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: clamp(28px, 4.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.9;
+  color: var(--christmas-red-dark);
+  margin: 0 0 10px;
+}
+
+.letter-body p {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 23px;
+  line-height: 2.2;
+  text-align: center;
+  color: #3d2c23;
+  margin: 0 0 20px;
+}
+
+.photo-frame {
+  margin: 26px auto 8px;
+  max-width: 380px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e8dcc0;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+  transform: rotate(-1.5deg);
+  text-align: center;
+}
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.letter-sign-label {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 19px;
+  line-height: 2;
+  margin: 18px 0 0;
+}
+.letter-sign {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 2;
+  color: var(--christmas-red-dark);
+  margin: 0 0 6px;
+}
+.letter-ps {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-size: 17px;
+  line-height: 2;
+  text-align: center;
+  color: #8a7a5c;
+  border-top: 1px dashed rgba(193, 39, 45, 0.35);
+  padding-top: 14px;
+  margin: 14px 0 0;
+}
+
+.hearts-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.falling-heart {
+  position: absolute;
+  top: -40px;
+  color: #e05252;
+  text-shadow: 0 0 12px rgba(224, 82, 82, 0.7);
+  animation: heart-fall linear forwards;
+}
+@keyframes heart-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(105vh) rotate(340deg); opacity: 0; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .tree-bg {
+    background-size: cover;
+    background-position: center center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .bg-shade {
+    background: linear-gradient(180deg, rgba(3, 7, 14, 0.82) 0%, rgba(3, 7, 14, 0.72) 55%, rgba(3, 7, 14, 0.92) 100%);
+  }
+  .page {
+    padding: 72px 18px 40px;
+    text-align: center;
+  }
+  .subtitle { margin-left: auto; margin-right: auto; }
+  .envelope-zone { align-items: center; }
+  .letter-scroll { padding: 52px 48px 40px; }
+  .controls { right: 14px; bottom: 14px; }
+  .music-btn { width: 48px; height: 48px; }
+  .credits { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle, .music-btn.playing .music-icon { animation: none; }
+}
