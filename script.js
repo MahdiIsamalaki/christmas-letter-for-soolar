@@ -115,6 +115,12 @@ function openLetter() {
   if (opening) return;
   opening = true;
   envelope.classList.add("open");
+  // Clicking the envelope is the strongest user-gesture context: if the
+  // song is not audible yet, (re)start it right here so music begins
+  // together with the opening animation.
+  if (typeof musicWanted !== "undefined" && musicWanted && !musicPlaying) {
+    startMusic(true);
+  }
   // Flap finishes opening around 0.8s and the letter slides out until
   // about 1.6s; show the full letter right as the sheet comes out.
   modalTimer = setTimeout(showLetterModal, 1750);
@@ -171,6 +177,12 @@ if (musicAudio) {
   musicAudio.addEventListener("pause", function () {
     if (musicPlaying) {
       musicPlaying = false;
+      setMusicUI();
+    }
+  });
+  musicAudio.addEventListener("playing", function () {
+    if (!musicPlaying && !musicAudio.muted) {
+      musicPlaying = true;
       setMusicUI();
     }
   });
@@ -272,6 +284,8 @@ function startMusicOnFirstGesture(e) {
   if (musicWanted) startMusic(true);
 }
 window.addEventListener("pointerdown", startMusicOnFirstGesture);
+window.addEventListener("click", startMusicOnFirstGesture);
+window.addEventListener("touchend", startMusicOnFirstGesture, { passive: true });
 window.addEventListener("keydown", startMusicOnFirstGesture);
 
 // Try autoplay right away; where the browser allows it, the song simply
