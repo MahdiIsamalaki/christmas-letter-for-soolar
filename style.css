@@ -593,8 +593,8 @@ body {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .slide-arrow:hover { background: rgba(7, 20, 38, 0.8); transform: translateY(-50%) scale(1.1); }
-.slide-prev { right: 16px; }
-.slide-next { left: 16px; }
+.slide-prev { left: 16px; }
+.slide-next { right: 16px; }
 .slide-dots {
   position: absolute;
   left: 0;
