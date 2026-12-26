@@ -56,6 +56,16 @@
     </button>
   </div>
 
+  <!-- Little welcome popup: asks her to turn the phone volume up first.
+       Tapping its button is also the gesture that starts the music. -->
+  <div class="volume-popup" id="volumePopup">
+    <div class="volume-popup-card" role="dialog" aria-modal="true" aria-labelledby="volumePopupText">
+      <div class="volume-popup-icon" aria-hidden="true">♪</div>
+      <p class="volume-popup-text" id="volumePopupText">نفسم، قبل از باز کردن نامه صدای گوشی&#8204;ات رو ببر بالا.</p>
+      <button class="volume-popup-btn" id="volumePopupBtn" type="button">باشه، بازش می&#8204;کنم</button>
+    </div>
+  </div>
+
   <!-- ============================================================
        LETTER MODAL
        Edit the letter text between the markers below.

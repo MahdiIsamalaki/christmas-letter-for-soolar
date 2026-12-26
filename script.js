@@ -147,7 +147,7 @@ overlay.addEventListener("click", function (e) {
   if (e.target === overlay) closeLetter();
 });
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") closeLetter();
+  if (e.key === "Escape") { closeLetter(); dismissVolumePopup(); }
 });
 
 // ---------- Music: happy Christmas song, real band performance ----------
@@ -292,3 +292,29 @@ window.addEventListener("keydown", startMusicOnFirstGesture);
 // starts with the page.
 startMusic(false);
 setMusicUI();
+
+// ---------- Volume reminder popup ----------
+// Shown on load so she turns the phone volume up before opening the
+// letter. Its button doubles as the tap that starts the music.
+var volumePopup = document.getElementById("volumePopup");
+var volumePopupBtn = document.getElementById("volumePopupBtn");
+
+function dismissVolumePopup() {
+  if (!volumePopup) return;
+  volumePopup.classList.add("hidden");
+  volumePopup.setAttribute("aria-hidden", "true");
+}
+
+if (volumePopupBtn) {
+  volumePopupBtn.addEventListener("click", function () {
+    musicWanted = true;
+    startMusic(true);
+    dismissVolumePopup();
+  });
+  volumePopupBtn.focus({ preventScroll: true });
+}
+if (volumePopup) {
+  volumePopup.addEventListener("click", function (e) {
+    if (e.target === volumePopup) dismissVolumePopup();
+  });
+}
