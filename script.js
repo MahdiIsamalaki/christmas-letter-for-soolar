@@ -155,12 +155,10 @@ document.addEventListener("keydown", function (e) {
 // the United States Air Force Band (public domain): silence trimmed from
 // the head and tail, loudness matched, fades baked in so looping is smooth.
 //
-// Default is playing: on page load we try audible autoplay first, then
-// a muted start with an immediate unmute attempt (some browsers allow
-// sound that way with no click at all). Where the browser still blocks
-// sound before any interaction, the song starts on the first click/tap/
-// keypress anywhere on the page instead. The music button pauses and
-// resumes at any time.
+// The song starts when the letter opens (see openLetter) or when the
+// music button is tapped. It deliberately does not start on page load:
+// the opening moment is the cue, and browsers require a user gesture
+// for audible playback anyway.
 var musicAudio = document.getElementById("christmasMusic");
 var musicBtn = document.getElementById("musicBtn");
 var musicPlaying = false;
@@ -277,27 +275,15 @@ musicBtn.addEventListener("click", function () {
   }
 });
 
-// Start on the first interaction anywhere (except on the music button
-// itself, whose click handler above owns that toggle).
-function startMusicOnFirstGesture(e) {
-  if (e.target && e.target.closest && e.target.closest("#musicBtn")) return;
-  if (musicWanted) startMusic(true);
-}
-window.addEventListener("pointerdown", startMusicOnFirstGesture);
-window.addEventListener("click", startMusicOnFirstGesture);
-window.addEventListener("touchend", startMusicOnFirstGesture, { passive: true });
-window.addEventListener("keydown", startMusicOnFirstGesture);
+// No page-wide gesture listeners: tapping anywhere else must not start
+// the song. It starts from openLetter() (envelope click) or the button.
 
-// Try autoplay right away; where the browser allows it, the song simply
-// starts with the page.
-startMusic(false);
 setMusicUI();
 
 // ---------- Volume reminder popup ----------
 // Shown on load so she turns the phone volume up before opening the
 // letter. Its button doubles as the tap that starts the music.
 var volumePopup = document.getElementById("volumePopup");
-var volumePopupBtn = document.getElementById("volumePopupBtn");
 
 function dismissVolumePopup() {
   if (!volumePopup) return;
@@ -305,16 +291,10 @@ function dismissVolumePopup() {
   volumePopup.setAttribute("aria-hidden", "true");
 }
 
-if (volumePopupBtn) {
-  volumePopupBtn.addEventListener("click", function () {
-    musicWanted = true;
-    startMusic(true);
-    dismissVolumePopup();
-  });
-  volumePopupBtn.focus({ preventScroll: true });
-}
+// Reminder only, no button: it fades away on its own after a few seconds,
+// or as soon as she taps anywhere on it. It never starts the music;
+// the song starts with the envelope opening animation instead.
 if (volumePopup) {
-  volumePopup.addEventListener("click", function (e) {
-    if (e.target === volumePopup) dismissVolumePopup();
-  });
+  volumePopup.addEventListener("click", dismissVolumePopup);
+  setTimeout(dismissVolumePopup, 5000);
 }

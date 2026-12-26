@@ -375,23 +375,14 @@ body {
   font-size: 20px;
   line-height: 2;
   color: #43302a;
-  margin: 8px 0 18px;
+  margin: 8px 0 10px;
 }
-.volume-popup-btn {
-  border: none;
-  cursor: pointer;
-  padding: 8px 32px 12px;
-  border-radius: 999px;
-  font-family: "Noto Nastaliq Urdu", serif;
-  font-size: 18px;
-  line-height: 1.6;
-  color: #fff;
-  background: linear-gradient(135deg, #d63a40, var(--christmas-red-dark));
-  box-shadow: 0 10px 26px rgba(193, 39, 45, 0.45);
-  transition: transform 0.2s ease;
+.volume-popup-hint {
+  font-family: "Vazirmatn", system-ui, sans-serif;
+  font-size: 13px;
+  color: #8a6a4a;
+  margin: 0;
 }
-.volume-popup-btn:hover { transform: translateY(-2px) scale(1.03); }
-.volume-popup-btn:active { transform: scale(0.97); }
 
 /* ---------- letter modal ---------- */
 .letter-overlay {
