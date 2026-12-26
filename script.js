@@ -108,6 +108,7 @@ function showLetterModal() {
   overlay.classList.add("show");
   overlay.setAttribute("aria-hidden", "false");
   dropHearts();
+  startSlideshow();
   opening = false;
 }
 
@@ -132,6 +133,7 @@ function closeLetter() {
   overlay.classList.remove("show");
   overlay.setAttribute("aria-hidden", "true");
   envelope.classList.remove("open");
+  stopSlideshow();
   opening = false;
 }
 
@@ -149,6 +151,78 @@ overlay.addEventListener("click", function (e) {
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { closeLetter(); dismissVolumePopup(); }
 });
+
+// ---------- Photo slideshow inside the letter ----------
+// Crossfading polaroid slideshow: auto-advances while the letter is open,
+// pauses on hover, and supports arrows, dots and touch swipes.
+var slideshow = document.getElementById("photoSlideshow");
+var slides = slideshow ? slideshow.querySelectorAll(".slide") : [];
+var slideDotsWrap = document.getElementById("slideDots");
+var currentSlide = 0;
+var slideTimer = null;
+var slideReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function showSlide(index) {
+  if (!slides.length) return;
+  currentSlide = (index + slides.length) % slides.length;
+  Array.prototype.forEach.call(slides, function (slide, i) {
+    slide.classList.toggle("active", i === currentSlide);
+  });
+  if (slideDotsWrap) {
+    Array.prototype.forEach.call(slideDotsWrap.children, function (dot, i) {
+      dot.classList.toggle("active", i === currentSlide);
+    });
+  }
+}
+
+function startSlideshow() {
+  if (slideReducedMotion || slideTimer || slides.length < 2) return;
+  slideTimer = setInterval(function () { showSlide(currentSlide + 1); }, 4000);
+}
+
+function stopSlideshow() {
+  if (slideTimer) {
+    clearInterval(slideTimer);
+    slideTimer = null;
+  }
+}
+
+function goToSlide(index) {
+  showSlide(index);
+  stopSlideshow();
+  startSlideshow();
+}
+
+if (slideshow && slides.length) {
+  if (slideDotsWrap) {
+    Array.prototype.forEach.call(slides, function (slide, i) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "slide-dot";
+      dot.setAttribute("aria-label", "عکس " + (i + 1));
+      dot.addEventListener("click", function () { goToSlide(i); });
+      slideDotsWrap.appendChild(dot);
+    });
+  }
+  var prevBtn = slideshow.querySelector(".slide-prev");
+  var nextBtn = slideshow.querySelector(".slide-next");
+  if (prevBtn) prevBtn.addEventListener("click", function () { goToSlide(currentSlide - 1); });
+  if (nextBtn) nextBtn.addEventListener("click", function () { goToSlide(currentSlide + 1); });
+  slideshow.addEventListener("mouseenter", stopSlideshow);
+  slideshow.addEventListener("mouseleave", startSlideshow);
+  var touchStartX = null;
+  slideshow.addEventListener("touchstart", function (e) {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  slideshow.addEventListener("touchend", function (e) {
+    if (touchStartX === null) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (dx > 40) goToSlide(currentSlide - 1);
+    else if (dx < -40) goToSlide(currentSlide + 1);
+  }, { passive: true });
+  showSlide(0);
+}
 
 // ---------- Music: happy Christmas song, real band performance ----------
 // assets/christmas-song.mp3 is "We Wish You a Merry Christmas" performed by
