@@ -438,6 +438,57 @@ body {
   content: none;
 }
 
+/* Ink-appearing fade: when the letter opens, its pieces gently materialise
+   on the paper one after another (date, greeting, wish, photo, closing). */
+@keyframes letter-step-in {
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes letter-step-in-tilted {
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px) rotate(-1.5deg); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0) rotate(-1.5deg); }
+}
+.letter-overlay.show .letter-date {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 0.1s;
+}
+.letter-overlay.show .letter-dear {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 0.35s;
+}
+.letter-overlay.show .letter-body {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 0.7s;
+}
+.letter-overlay.show .photo-frame {
+  animation: letter-step-in-tilted 0.9s ease both;
+  animation-delay: 1.1s;
+}
+.letter-overlay.show .letter-ps {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 1.35s;
+}
+.letter-overlay.show .letter-sign-label {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 1.5s;
+}
+.letter-overlay.show .letter-sign {
+  animation: letter-step-in 0.9s ease both;
+  animation-delay: 1.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-overlay.show .letter-date,
+  .letter-overlay.show .letter-dear,
+  .letter-overlay.show .letter-body,
+  .letter-overlay.show .photo-frame,
+  .letter-overlay.show .letter-ps,
+  .letter-overlay.show .letter-sign-label,
+  .letter-overlay.show .letter-sign {
+    animation: none;
+  }
+}
+
 .close-btn {
   position: absolute;
   z-index: 5;
